@@ -1,0 +1,11 @@
+authors: # the participants
+  - Matheus Silva
+email: oliveiratriplay@gmail.com
+name: Drenda # name of the submission /method
+description: | # anything you'd like here to describe the method.
+  Law-discovery engine of Drenda One, an offline neurosymbolic system (no LLM, no neural network, numpy only).
+  Smallest-formula-first enumeration with value-based deduplication and meet-in-the-middle, sums of terms and
+  implicit rational forms fitted by backward elimination and beam search, snapping of constants to simple numbers
+  within their uncertainty, and verification on held-out rows. Under noise it selects by error vs. size (BIC) and
+  abstains ("I don't know") when residuals still show structure; abstention returns the training mean.
+url: https://github.com/oliveiratriplay-ctrl/drenda-leis
