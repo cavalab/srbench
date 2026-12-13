@@ -41,8 +41,14 @@ class BeamFeatSRBench(BeamFeatRegressor):
 
 est = BeamFeatSRBench(random_state=0)
 
-# The defaults are the configuration the package documents and was tested in.
-hyper_params: list[dict[str, Any]] = [{}]
+# SRBench's tuning step picks one of these or the defaults (added by the
+# harness) by 3-fold cross-validated R^2 on the training rows. A deeper search
+# finds products of three inputs that depth 2 cannot build; a wider beam keeps
+# more partial candidates. The screen's FDR level is not tuned.
+hyper_params: list[dict[str, Any]] = [
+    {"max_depth": [3]},
+    {"max_depth": [3], "beam_width": [100]},
+]
 
 # beamfeat applies log, sqrt, powers and fitted shifts to the inputs, so the
 # inputs must keep their raw values and signs (standardising X makes most of
