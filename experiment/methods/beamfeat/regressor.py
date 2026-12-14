@@ -76,8 +76,9 @@ class BeamFeatSRBench(BeamFeatRegressor):
 
 est = BeamFeatSRBench(random_state=0)
 
-# SRBench's tuning step picks one of these or the defaults (added by the
-# harness) by 3-fold cross-validated R^2 on the training rows. A deeper search
+# SRBench's tuning step (optimize_model.py on the srbench_2025 branch) picks one
+# of these or the defaults, which it adds, by 3-fold cross-validated R^2 on the
+# training rows. A deeper search
 # finds products of three inputs that depth 2 cannot build; a wider beam keeps
 # more partial candidates; categorical_columns="auto" adds indicators for
 # columns that look like category codes (on data without such columns it is
