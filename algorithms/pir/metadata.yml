@@ -31,4 +31,10 @@ description: >
   monomial times one function g of a monomial u from a fixed library (tanh,
   1/(exp(u)-1), sin^2, 1/(1+u) and others), on exact data and, under the same
   validated acceptance, on noisy data.
-  Software DOI: 10.5281/zenodo.24585019.
+  Since 3.12.0, exact laws that are a sum of 2 to 4 monomials (in y or y^2)
+  are fitted by a sparse search, dimensionless groups are found from the data
+  and the reduced problem y/M = f(groups) is fitted by the same engine, square
+  roots in a product are merged into one root, and on noisy data a composition
+  form replaces another accepted form only if it beats the best single power
+  law on held-out rows (paired z-score >= 3).
+  Software DOI: 10.5281/zenodo.25195430.

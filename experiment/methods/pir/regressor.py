@@ -57,8 +57,17 @@ noise-tolerant stage with the same validated acceptance, and replaces another
 accepted form only if its held-out error is at least 2% lower. Rules are fixed
 in the engine.
 
-Engine: https://github.com/Qazi-pk/physics-engine (MIT, tag v3.11.0)
-Software DOI: https://doi.org/10.5281/zenodo.24585019
+Since pir-engine 3.12.0, four further settings are on: sum_terms (exact laws
+that are a sum of 2 to 4 monomials, in y or y**2), dim_groups (dimensionless
+groups found from the data; the reduced problem y/M = f(groups) is fitted by
+the same engine; exact use only), root_merge (square-root factors in a product
+merged into one root; output form only) and comp_nondegenerate (on noisy data a
+composition form replaces another accepted form only if it beats the best
+single power law on held-out rows by a paired z-score >= 3). sum_terms and
+dim_groups need at least 2,000 training rows. Rules are fixed in the engine.
+
+Engine: https://github.com/Qazi-pk/physics-engine (MIT, tag v3.12.0)
+Software DOI: https://doi.org/10.5281/zenodo.25195430
 Paper: https://doi.org/10.5281/zenodo.21351039
 """
 
@@ -67,7 +76,7 @@ import re
 import numpy as np
 
 # The classical engine. algorithms/pir/install.sh pip-installs this from the
-# public repo at tag v3.11.0.
+# public repo at tag v3.12.0.
 from physics_engine.sklearn_adapter import PIRRegressor
 from sklearn.base import BaseEstimator, RegressorMixin
 
@@ -95,7 +104,8 @@ class PIRClassicRegressor(BaseEstimator, RegressorMixin):
     `max_time` constructor kwarg is still accepted, for API compatibility
     with the harness's test_params override, but is currently unused.
     `gates` (pir-engine >= 3.6.0), `safeguard` (>= 3.7.0), `separability`
-    (>= 3.8.0), `noise_tolerant` (>= 3.10.0) and `composition` (>= 3.11.0) are
+    (>= 3.8.0), `noise_tolerant` (>= 3.10.0), `composition` (>= 3.11.0) and
+    `sum_terms`, `dim_groups`, `root_merge`, `comp_nondegenerate` (>= 3.12.0) are
     passed to the engine; they are explicit constructor arguments so that they are
     recorded by get_params().
     """
@@ -109,6 +119,10 @@ class PIRClassicRegressor(BaseEstimator, RegressorMixin):
         separability=True,
         noise_tolerant=True,
         composition=True,
+        sum_terms=True,
+        dim_groups=True,
+        root_merge=True,
+        comp_nondegenerate=True,
         **pir_kwargs,
     ):
         self.max_time = max_time
@@ -118,6 +132,10 @@ class PIRClassicRegressor(BaseEstimator, RegressorMixin):
         self.separability = separability
         self.noise_tolerant = noise_tolerant
         self.composition = composition
+        self.sum_terms = sum_terms
+        self.dim_groups = dim_groups
+        self.root_merge = root_merge
+        self.comp_nondegenerate = comp_nondegenerate
         self.pir_kwargs = {**_PIR_VANILLA_CONFIG, **pir_kwargs}
 
     def _build(self):
@@ -128,6 +146,10 @@ class PIRClassicRegressor(BaseEstimator, RegressorMixin):
             separability=self.separability,
             noise_tolerant=self.noise_tolerant,
             composition=self.composition,
+            sum_terms=self.sum_terms,
+            dim_groups=self.dim_groups,
+            root_merge=self.root_merge,
+            comp_nondegenerate=self.comp_nondegenerate,
         )
         seed = 0 if self.random_state is None else self.random_state
         try:
