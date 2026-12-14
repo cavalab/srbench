@@ -15,4 +15,8 @@ description: |
 
   Installed from conda-forge (pip install beamfeat also works).
 
+  Daramola, O. M. Symbolic feature construction with false discovery rate
+  control. Transactions on Machine Learning Research, 2026.
+  https://openreview.net/forum?id=UibXoy4h3u
+
 url: https://github.com/LD-Shell/beamfeat
