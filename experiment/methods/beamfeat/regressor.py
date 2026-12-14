@@ -5,7 +5,7 @@ undoes the standardisation and returns the whole equation, coefficients and
 intercept included, at full precision and in the dataset's feature names, so
 the string evaluates to what ``predict`` returns.
 
-Two differences from calling ``BeamFeatRegressor`` directly, both here:
+What this wrapper adds to ``BeamFeatRegressor``, and one note:
 
 - A row on which a fitted expression is undefined (log or sqrt of a negative
   value, say, on a test row outside the training range) is predicted as NaN
