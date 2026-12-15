@@ -1,0 +1,11 @@
+authors:
+  - Geoffrey Bomarito
+  - Patrick Leser
+email:
+  - geoffrey.f.bomarito@nasa.gov
+  - patrick.e.leser@nasa.gov
+name: PySIPS
+description: |
+  Bayesian symbolic regression using sequential Monte Carlo to sample
+  expressions from the posterior distribution.
+url: https://github.com/nasa/pysips
