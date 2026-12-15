@@ -1,0 +1,22 @@
+authors:
+  - Olanrewaju M. Daramola
+email: lanrelangmuir@gmail.com
+name: beamfeat
+description: |
+  Symbolic feature construction with false-discovery-rate control.
+
+  A beam search builds candidate features from the inputs with unary and
+  binary operators and fitted constants (for example log(x + a), x^a,
+  exp(a*x)). The candidates are screened on rows the search did not see,
+  by a permutation test with Benjamini-Yekutieli control of the false
+  discovery rate, and a forward step chooses the terms of a linear model
+  over the screened features. The reported model is that linear
+  combination, written on the raw inputs.
+
+  Installed from conda-forge (pip install beamfeat also works).
+
+  Daramola, O. M. Symbolic feature construction with false discovery rate
+  control. Transactions on Machine Learning Research, 2026.
+  https://openreview.net/forum?id=UibXoy4h3u
+
+url: https://github.com/LD-Shell/beamfeat
