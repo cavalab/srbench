@@ -1,0 +1,12 @@
+authors:
+  - Theo Coleman
+email:
+  - theo@bespokeworks.ai
+name: BW-SYMB-PRISM
+description: |
+  Noise-robust symbolic regression combining exact log-space monomial
+  factor-chain separation, de-collinearized log-manifold power-law
+  discovery, pure-subspace backward elimination, fast compositional
+  unwrapping, and instrumental-variable / homogeneous-SVD rational
+  regression with Levenberg-Marquardt constant polishing.
+url: https://github.com/c1theo/BW-SYMB-PRISM
