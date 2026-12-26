@@ -1,1 +1,1 @@
-bw-symb-prism @ https://github.com/c1theo/BW-SYMB-PRISM/archive/404edbeb4f3f73e643679ee06fd413a191ba32ef.tar.gz
+bw-symb-prism @ https://github.com/c1theo/BW-SYMB-PRISM/archive/beedc289eedc41ee57c9e7653da7d024cdd3dd3f.tar.gz
