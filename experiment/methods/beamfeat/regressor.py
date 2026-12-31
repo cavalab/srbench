@@ -1,9 +1,8 @@
 """SRBench wrapper for beamfeat (https://github.com/LD-Shell/beamfeat).
 
-beamfeat fits a linear model on standardised constructed features. ``model``
-undoes the standardisation and returns the whole equation, coefficients and
-intercept included, at full precision and in the dataset's feature names, so
-the string evaluates to what ``predict`` returns.
+beamfeat fits a linear model on constructed features. ``model`` returns the
+whole equation, coefficients and intercept included, on the raw inputs, at
+full precision and in the dataset's feature names.
 
 What this wrapper adds to ``BeamFeatRegressor``, and one note:
 
@@ -26,6 +25,7 @@ from typing import Any
 import numpy as np
 import sympy as sp
 from beamfeat import BeamFeatRegressor
+from beamfeat.search import DEFAULT_FITTED
 
 
 def category_columns(X, max_levels=20, min_rows_per_level=10):
@@ -74,21 +74,32 @@ class BeamFeatSRBench(BeamFeatRegressor):
         return np.where(np.isfinite(prediction), prediction, self.y_mean_)
 
 
-est = BeamFeatSRBench(random_state=0)
+# The defaults search to depth 2 and fit constants in exp(a*x), x^a, 1/(x + a)
+# and log(x + a). Depth 3 also reaches products of three inputs, and these
+# operators add sin(a*x) and cos(a*x). The FDR level is beamfeat's default.
+WITH_TRIG = (*DEFAULT_FITTED, "sin_scaled", "cos_scaled")
+
+est = BeamFeatSRBench(max_depth=3, fitted_ops=WITH_TRIG, random_state=0)
 
 # SRBench's tuning step (optimize_model.py on the srbench_2025 branch) picks one
-# of these or the defaults, which it adds, by 3-fold cross-validated R^2 on the
-# training rows. A deeper search
-# finds products of three inputs that depth 2 cannot build; a wider beam keeps
-# more partial candidates; categorical_columns="auto" adds indicators for
-# columns that look like category codes (on data without such columns it is
-# the same fit as the entry without it). The screen's FDR level is not tuned.
+# of these or est's own settings, which it adds, by 3-fold cross-validated R^2 on
+# the training rows. All of these leave out sin and cos; they vary the depth, the
+# number of partial candidates kept (beam_width), and indicators for columns that
+# look like category codes (on data without such columns, the same fit as the
+# entry without them).
+PLAIN: dict[str, Any] = {"fitted_ops": [tuple(DEFAULT_FITTED)]}
 hyper_params: list[dict[str, Any]] = [
-    {"max_depth": [3]},
-    {"max_depth": [3], "beam_width": [100]},
-    {"categorical_columns": ["auto"]},
-    {"max_depth": [3], "categorical_columns": ["auto"]},
-    {"max_depth": [3], "beam_width": [100], "categorical_columns": ["auto"]},
+    {**PLAIN, "max_depth": [3]},
+    {**PLAIN, "max_depth": [3], "beam_width": [100]},
+    {**PLAIN, "max_depth": [2], "categorical_columns": ["auto"]},
+    {**PLAIN, "max_depth": [3], "categorical_columns": ["auto"]},
+    {
+        **PLAIN,
+        "max_depth": [3],
+        "beam_width": [100],
+        "categorical_columns": ["auto"],
+    },
+    {**PLAIN, "max_depth": [2]},
 ]
 
 # beamfeat applies log, sqrt, powers and fitted shifts to the inputs, so the
@@ -101,20 +112,12 @@ eval_kwargs = {"scale_x": False, "scale_y": False, "use_dataframe": False}
 
 def model(est, X=None):
     """The fitted equation as a sympy-parseable string in X's feature names."""
-    intercept = float(est.intercept_)
-    if est.model_ is None:  # no feature selected: a constant model
-        return str(sp.Float(intercept, 17))
-    n = est.n_features_in_
+    expression = est.sympy_equation(simplify=True)
     names = (
-        [str(c) for c in X.columns] if X is not None else ["x%d" % i for i in range(n)]
+        [str(c) for c in X.columns]
+        if X is not None
+        else ["x%d" % i for i in range(est.n_features_in_)]
     )
-    scale = np.where(est.scaler_.scale_ == 0, 1.0, est.scaler_.scale_)
-    coefficients = np.asarray(est.coef_, dtype=float).ravel() / scale
-    constant = intercept - float(np.sum(coefficients * est.scaler_.mean_))
-    expression = sp.Float(constant, 17)
-    for coefficient, feature in zip(coefficients, est.to_sympy()):
-        if coefficient != 0:
-            expression += sp.Float(float(coefficient), 17) * feature
     # beamfeat's symbols are named x0, x1, ...; rename all at once, so a
     # dataset whose own columns are called x1, x2, ... is not renamed twice.
     rename = {s: sp.Symbol(names[int(s.name[1:])]) for s in expression.free_symbols}

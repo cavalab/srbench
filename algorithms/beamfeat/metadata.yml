@@ -7,11 +7,12 @@ description: |
 
   A beam search builds candidate features from the inputs with unary and
   binary operators and fitted constants (for example log(x + a), x^a,
-  exp(a*x)). The candidates are screened on rows the search did not see,
-  by a permutation test with Benjamini-Yekutieli control of the false
-  discovery rate, and a forward step chooses the terms of a linear model
-  over the screened features. The reported model is that linear
-  combination, written on the raw inputs.
+  exp(a*x), sin(a*x)). The candidates are screened on rows the search did
+  not see, by a permutation test with Benjamini-Yekutieli control of the
+  false discovery rate, and a forward step chooses the terms of a linear
+  model over the screened features. Whole equations from fixed lists of
+  terms are also fitted at once, and constants are rounded where the data
+  allow it. The reported model is written on the raw inputs.
 
   Installed from conda-forge (pip install beamfeat also works).
 
