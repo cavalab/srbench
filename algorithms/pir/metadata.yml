@@ -37,4 +37,7 @@ description: >
   roots in a product are merged into one root, and on noisy data a composition
   form replaces another accepted form only if it beats the best single power
   law on held-out rows (paired z-score >= 3).
-  Software DOI: 10.5281/zenodo.25195430.
+  Since 3.13.0, sums of monomials and dimensionless groups are also found on
+  noisy data, as fallbacks that replace the current form only if better on
+  held-out rows (paired z-score >= 3).
+  Software DOI: 10.5281/zenodo.25841283.
